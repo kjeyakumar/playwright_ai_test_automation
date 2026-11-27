@@ -1,0 +1,23 @@
+{
+  "name": "playwright-ai-test-automation",
+  "version": "1.0.0",
+  "description": "Production Playwright automation framework for testing AI streaming UIs, reasoning traces, citations, and error resilience",
+  "scripts": {
+    "app:start": "node app/server.js",
+    "test": "npm --prefix automation test",
+    "test:headed": "npm --prefix automation run test:headed",
+    "test:ui": "npm --prefix automation run test:ui",
+    "test:report": "npm --prefix automation run test:report",
+    "install:all": "npm --prefix automation install"
+  },
+  "keywords": [
+    "playwright",
+    "ai",
+    "llm-testing",
+    "streaming",
+    "qa-automation",
+    "typescript"
+  ],
+  "author": "kjeyakumar",
+  "license": "MIT"
+}

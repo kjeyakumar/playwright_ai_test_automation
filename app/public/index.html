@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NovaAI - Intelligent Search & Reasoning</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Top Navigation Bar -->
+    <header class="app-header">
+      <div class="header-left">
+        <span class="logo-icon">✨</span>
+        <h1 data-testid="app-title">NovaAI Search</h1>
+        <span class="badge" data-testid="model-badge">Nova-2.5-Flash</span>
+      </div>
+      <div class="header-right">
+        <div class="telemetry-pills">
+          <span class="telemetry-pill" id="telemetryTtft" data-testid="telemetry-ttft" title="Time to first token">TTFT: --</span>
+          <span class="telemetry-pill" id="telemetrySpeed" data-testid="telemetry-speed" title="Token stream speed">Speed: --</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="chat-container">
+      <!-- Quick Test Presets -->
+      <section class="presets-section" aria-label="Query Presets">
+        <span class="presets-label">Quick Presets:</span>
+        <button type="button" class="preset-btn" data-testid="preset-quantum" data-query="Explain quantum computing and its real-world applications">
+          🔬 Quantum & Citations
+        </button>
+        <button type="button" class="preset-btn" data-testid="preset-python" data-query="Write a Python script to parse JSON and calculate stats">
+          💻 Python Code Gen
+        </button>
+        <button type="button" class="preset-btn" data-testid="preset-stop" data-query="Generate long essay on artificial intelligence">
+          🛑 Long Stream (Test Stop)
+        </button>
+        <button type="button" class="preset-btn error-preset" data-testid="preset-error" data-query="simulate rate limit error:429">
+          ⚠️ 429 Rate Limit
+        </button>
+      </section>
+
+      <!-- Response Showcase Area -->
+      <section class="results-area" id="resultsArea" data-testid="results-area">
+        <!-- Error Banner (Hidden by default) -->
+        <div class="error-banner hidden" id="errorBanner" data-testid="error-banner">
+          <div class="error-icon">⚠️</div>
+          <div class="error-details">
+            <strong>Inference Request Failed</strong>
+            <p id="errorMessage" data-testid="error-message"></p>
+          </div>
+          <button type="button" class="retry-btn" id="retryBtn" data-testid="retry-btn">Retry Query</button>
+        </div>
+
+        <!-- Initial Welcome Placeholder -->
+        <div class="empty-state" id="emptyState" data-testid="empty-state">
+          <div class="empty-icon">🧠</div>
+          <h2>Ask Anything to Experience Streaming AI</h2>
+          <p>Type a question below or pick a preset to test real-time tokens, reasoning traces, citations, and code blocks.</p>
+        </div>
+
+        <!-- Dynamic AI Output Card -->
+        <article class="ai-response-card hidden" id="responseCard" data-testid="response-card">
+          <!-- User Question Echo -->
+          <div class="user-query-echo">
+            <span class="avatar user-avatar">U</span>
+            <div class="query-text" id="userQueryDisplay" data-testid="user-query-echo"></div>
+          </div>
+
+          <!-- Assistant Output -->
+          <div class="assistant-response">
+            <span class="avatar ai-avatar">✨</span>
+            <div class="response-body">
+              <!-- Loading Spinner Indicator -->
+              <div class="loading-state hidden" id="loadingIndicator" data-testid="loading-indicator">
+                <span class="spinner"></span>
+                <span>Connecting to neural cluster...</span>
+              </div>
+
+              <!-- Collapsible Thought Process / Reasoning -->
+              <div class="thinking-accordion hidden" id="thinkingAccordion" data-testid="thinking-accordion">
+                <div class="thinking-header" id="thinkingHeader" data-testid="thinking-header">
+                  <span class="thinking-spinner">⚡</span>
+                  <span class="thinking-title" id="thinkingTitle">Reasoning trace...</span>
+                  <span class="toggle-icon">▾</span>
+                </div>
+                <div class="thinking-content" id="thinkingContent" data-testid="thinking-content"></div>
+              </div>
+
+              <!-- Main Streaming Markdown Content -->
+              <div class="markdown-stream" id="streamingText" data-testid="streaming-text"></div>
+
+              <!-- Citations Container -->
+              <div class="citations-container hidden" id="citationsContainer" data-testid="citations-container">
+                <h4 class="citations-header">Sources & References</h4>
+                <div class="citations-grid" id="citationsGrid" data-testid="citations-grid"></div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Bottom Query Input Bar -->
+      <footer class="input-container">
+        <form id="queryForm" class="query-form" onsubmit="return false;">
+          <textarea
+            id="queryInput"
+            class="query-input"
+            data-testid="query-input"
+            placeholder="Ask a question, request code, or test error handling... (Press Enter to Send)"
+            rows="2"
+          ></textarea>
+          <div class="input-actions">
+            <button type="button" class="btn btn-secondary" id="clearBtn" data-testid="clear-btn" title="Clear input">Clear</button>
+            <button type="button" class="btn btn-danger hidden" id="stopBtn" data-testid="stop-btn">
+              <span class="stop-icon">⏹</span> Stop
+            </button>
+            <button type="submit" class="btn btn-primary" id="sendBtn" data-testid="send-btn">
+              <span class="send-icon">▲</span> Send
+            </button>
+          </div>
+        </form>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Source Modal Preview -->
+  <div class="modal-overlay hidden" id="sourceModal" data-testid="source-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle" data-testid="modal-title">Source Preview</h3>
+        <button type="button" class="modal-close" id="modalCloseBtn" data-testid="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-domain" id="modalDomain"></p>
+        <p class="modal-snippet" id="modalSnippet" data-testid="modal-snippet"></p>
+        <a href="#" target="_blank" rel="noopener noreferrer" class="modal-link" id="modalLink" data-testid="modal-link">Visit Source Page</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
